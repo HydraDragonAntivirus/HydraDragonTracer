@@ -41,17 +41,42 @@ HydraDragon Tracer is a comprehensive forensic analysis tool designed to trace a
 
 ### Quick Install
 
-#### Option 1: Batch Script (Windows)
+#### Option 1: Poetry (Recommended)
+Poetry provides better dependency management and reproducible builds.
+
+```batch
+install_poetry.bat
+```
+or
+```powershell
+.\install_poetry.ps1
+```
+
+See [POETRY_SETUP.md](POETRY_SETUP.md) for detailed Poetry documentation.
+
+#### Option 2: Batch Script (Traditional pip)
 ```batch
 install.bat
 ```
 
-#### Option 2: PowerShell Script (Windows)
+#### Option 3: PowerShell Script (Traditional pip)
 ```powershell
 .\install.ps1
 ```
 
-#### Option 3: Manual Install
+#### Option 4: Manual Install with Poetry
+```bash
+# Install Poetry (if not installed)
+curl -sSL https://install.python-poetry.org | python -
+
+# Configure Poetry
+poetry config virtualenvs.in-project true
+
+# Install dependencies
+poetry install
+```
+
+#### Option 5: Manual Install with pip
 ```bash
 # Upgrade pip
 python -m pip install --upgrade pip
@@ -74,6 +99,13 @@ python -m pip install -r requirements.txt
 ### Basic Usage
 
 1. **Launch the application:**
+
+   **With Poetry:**
+   ```bash
+   poetry run python hydra_tracer.py
+   ```
+
+   **With pip:**
    ```bash
    python hydra_tracer.py
    ```
@@ -82,7 +114,11 @@ python -m pip install -r requirements.txt
    ```bash
    # Right-click Command Prompt/PowerShell
    # Select "Run as Administrator"
-   python hydra_tracer.py
+
+   # Then run:
+   poetry run python hydra_tracer.py  # Poetry
+   # or
+   python hydra_tracer.py              # pip
    ```
 
 ### Tracing Workflow

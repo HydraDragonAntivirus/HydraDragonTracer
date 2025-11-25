@@ -3,7 +3,17 @@
 ## 5-Minute Setup
 
 ### Step 1: Install Dependencies
-**Windows Command Prompt or PowerShell:**
+
+**Option A: Poetry (Recommended)**
+```batch
+install_poetry.bat
+```
+or
+```powershell
+.\install_poetry.ps1
+```
+
+**Option B: Traditional pip**
 ```batch
 install.bat
 ```
@@ -13,7 +23,13 @@ or
 ```
 
 ### Step 2: Launch Application
-**Regular Mode:**
+
+**With Poetry:**
+```bash
+poetry run python hydra_tracer.py
+```
+
+**With pip or Traditional:**
 ```batch
 run_tracer.bat
 ```
@@ -23,8 +39,9 @@ or
 ```
 
 **Administrator Mode (for full features):**
-- Right-click `run_tracer.bat` or PowerShell
+- Right-click launcher or PowerShell
 - Select "Run as Administrator"
+- Run the appropriate command
 
 ### Step 3: Start Tracing
 1. Enter target in the input field (string, file path, or hash)

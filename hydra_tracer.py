@@ -29,16 +29,14 @@ from modules.file_scanner import FileScanner
 from modules.encoding_analyzer import EncodingAnalyzer
 from modules.dependency_analyzer import DependencyAnalyzer
 
-# Import logger from HydraDragonAntivirus
-sys.path.append(r"C:\Users\victim\Documents\GitHub\HydraDragonAntivirus")
+# Import logger
 try:
-    from hydradragon.antivirus_scripts.hydra_logger import logger
+    from hydra_logger import logger
 except ImportError:
     # Fallback logger
     import logging
     logger = logging.getLogger(__name__)
     logging.basicConfig(level=logging.INFO)
-
 
 class HydraDragonTracer(ctk.CTk):
     """Main GUI application for HydraDragon Tracer"""

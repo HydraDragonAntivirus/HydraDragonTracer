@@ -1,0 +1,50 @@
+[tool.poetry]
+name = "hydradragon-tracer"
+version = "1.0.0"
+description = "Advanced Forensic Analysis and Tracing Tool for Windows"
+authors = ["HydraDragon Team"]
+readme = "README.md"
+license = "LICENSE"
+keywords = ["forensics", "analysis", "tracing", "security", "malware-analysis"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: Science/Research",
+    "Topic :: Security",
+    "Topic :: System :: Monitoring",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: Microsoft :: Windows",
+]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+customtkinter = "*"
+pefile = "*"
+scapy = "*"
+base32-crockford = "*"
+logly = "*"
+psutil = "*"
+python-dateutil = "*"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "*"
+black = "*"
+flake8 = "*"
+mypy = "*"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry.scripts]
+hydra-tracer = "hydra_tracer:main"
+
+[tool.black]
+line-length = 120
+target-version = ['py312']
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
