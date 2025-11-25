@@ -1,0 +1,23 @@
+# HydraDragon Tracer Requirements
+# Python 3.12+
+
+# GUI Framework
+customtkinter>=5.2.0
+
+# PE File Analysis
+pefile>=2023.2.7
+
+# Network Packet Capture and Analysis
+scapy>=2.5.0
+
+# Encoding Analysis
+base32-crockford>=0.3.0
+
+# Logging (from HydraDragonAntivirus)
+logly>=0.1.6
+
+# System and Process Utilities
+psutil>=5.9.0
+
+# Additional utilities
+python-dateutil>=2.8.2
