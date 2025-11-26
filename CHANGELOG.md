@@ -6,6 +6,15 @@ All notable changes to HydraDragon Tracer will be documented in this file.
 
 ### Added
 
+#### Prefetch Analysis Module
+- **Prefetch Tracer** for Windows Prefetch file analysis
+- Supports Windows XP/2003, Vista/7, 8.1, and Windows 10 formats
+- Extracts executable names, run counts, and execution timestamps
+- Builds execution timelines from prefetch artifacts
+- Identifies file paths referenced by executables
+- Integrated into main GUI with checkbox option
+- Comprehensive documentation in `PREFETCH_FEATURE.md`
+
 #### Poetry Integration
 - **Poetry support** with `pyproject.toml` for modern dependency management
 - **poetry.lock** file for reproducible builds (committed to git)
@@ -22,9 +31,10 @@ All notable changes to HydraDragon Tracer will be documented in this file.
 
 #### Core Features
 - Advanced CustomTkinter GUI with dark mode
-- 8 specialized analysis modules:
+- 9 specialized analysis modules:
   - Registry Tracer
   - Event Log Parser
+  - Prefetch Tracer (NEW)
   - PE Analyzer
   - Network Tracer
   - Memory Scanner

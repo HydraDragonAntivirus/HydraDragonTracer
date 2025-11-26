@@ -9,6 +9,7 @@ HydraDragon Tracer is a comprehensive forensic analysis tool designed to trace a
 ### Multi-Source Tracing
 - **Registry Analysis**: Trace Windows Registry entries, autorun locations, services, and installed software
 - **Windows Event Logs**: Parse and analyze EVTX logs including Security, System, Application, Sysmon, PowerShell, and Windows Defender events
+- **Prefetch Analysis**: Analyze Windows Prefetch files for program execution artifacts, run counts, and execution timelines
 - **PE File Analysis**: Analyze portable executables for imports, exports, dependencies, sections, and suspicious patterns
 - **Network Capture**: Real-time packet capture and analysis using Scapy with DNS, IP, TCP/UDP protocol support
 - **Memory Scanning**: Scan process memory for strings and artifacts across running processes
@@ -19,9 +20,13 @@ HydraDragon Tracer is a comprehensive forensic analysis tool designed to trace a
 ### Advanced GUI
 - **Dark Mode Interface**: Built with CustomTkinter for modern, professional appearance
 - **Real-time Updates**: Thread-safe result updates with progress tracking
-- **Multiple Tabs**: Organized views for Results, Network Capture, Timeline, and Statistics
+- **Multiple Tabs**: Organized views for Results, Network Capture, Timeline, Statistics, and Search
+- **Built-in Search**: Search through all trace results with highlighting
+  - Case-sensitive/insensitive search
+  - Searches across all scan types
+  - Highlighted matches with `>>>term<<<` markers
+  - Match count and summary statistics
 - **Customizable Filters**:
-  - Case-sensitive search
   - Deep scan mode
   - Recursive directory scanning
   - Custom regex pattern filtering
@@ -127,6 +132,7 @@ python -m pip install -r requirements.txt
 2. **Select Scan Types**: Choose which analysis modules to run:
    - Registry Entries
    - Windows Event Logs
+   - Prefetch Files
    - PE Imports/Exports
    - Network Traces
    - Memory Artifacts
@@ -147,8 +153,15 @@ python -m pip install -r requirements.txt
    - **Network Capture Tab**: Network-specific results
    - **Timeline Tab**: Chronological event listing
    - **Statistics Tab**: Summary statistics
+   - **Search Tab**: Search through all results
 
-6. **Export**: Save results to JSON for further analysis or reporting
+6. **Search Results** (Optional):
+   - Go to Search tab
+   - Enter search term
+   - Click 🔍 Search or press Enter
+   - View highlighted matches
+
+7. **Export**: Save results to JSON for further analysis or reporting
 
 ### Example Use Cases
 
@@ -211,19 +224,25 @@ Captures packets containing the target in:
 ```
 HydraDragonTracer/
 ├── hydra_tracer.py              # Main GUI application
+├── hydra_logger.py              # Standalone logger
 ├── modules/
 │   ├── __init__.py
 │   ├── registry_tracer.py       # Registry analysis
 │   ├── event_log_parser.py      # Event log parsing
+│   ├── prefetch_tracer.py       # Prefetch file analysis
 │   ├── pe_analyzer.py           # PE file analysis
 │   ├── network_tracer.py        # Network capture
 │   ├── memory_scanner.py        # Memory scanning
 │   ├── file_scanner.py          # File system search
 │   ├── encoding_analyzer.py     # Encoding detection/decoding
 │   └── dependency_analyzer.py   # Dependency tracing
-├── requirements.txt
-├── install.bat
-├── install.ps1
+├── pyproject.toml               # Poetry configuration
+├── poetry.lock                  # Dependency lock file
+├── requirements.txt             # pip dependencies
+├── install_poetry.bat           # Poetry installer
+├── install_poetry.ps1           # Poetry installer (PS)
+├── install.bat                  # pip installer
+├── install.ps1                  # pip installer (PS)
 └── README.md
 ```
 
@@ -240,6 +259,14 @@ HydraDragonTracer/
 - Parses XML event data
 - Tracks suspicious Event IDs (Sysmon, Security, PowerShell)
 - Extracts structured event data
+
+#### PrefetchTracer
+- Parses Windows Prefetch files (.pf)
+- Supports Windows XP/2003, Vista/7, 8.1, and 10 formats
+- Extracts executable names, run counts, execution times
+- Builds execution timelines from prefetch data
+- Identifies file paths referenced by executables
+- Analyzes prefetch hashes for tracking
 
 #### PEAnalyzer
 - Uses `pefile` library for PE parsing

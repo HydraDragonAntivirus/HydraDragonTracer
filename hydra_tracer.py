@@ -28,6 +28,7 @@ from modules.memory_scanner import MemoryScanner
 from modules.file_scanner import FileScanner
 from modules.encoding_analyzer import EncodingAnalyzer
 from modules.dependency_analyzer import DependencyAnalyzer
+from modules.prefetch_tracer import PrefetchTracer
 
 # Import logger
 try:
@@ -46,7 +47,7 @@ class HydraDragonTracer(ctk.CTk):
 
         # Configure window
         self.title("HydraDragon Tracer - Advanced Forensic Analysis")
-        self.geometry("1600x900")
+        self.geometry("1600x950")  # Increased height for better visibility
 
         # Set theme
         ctk.set_appearance_mode("dark")
@@ -61,6 +62,7 @@ class HydraDragonTracer(ctk.CTk):
         self.file_scanner = FileScanner()
         self.encoding_analyzer = EncodingAnalyzer()
         self.dependency_analyzer = DependencyAnalyzer()
+        self.prefetch_tracer = PrefetchTracer()
 
         # Queue for thread-safe updates
         self.result_queue = queue.Queue()
@@ -84,10 +86,9 @@ class HydraDragonTracer(ctk.CTk):
         self.grid_columnconfigure(1, weight=1)
         self.grid_rowconfigure(0, weight=1)
 
-        # Left sidebar for controls
-        self.sidebar = ctk.CTkFrame(self, width=300, corner_radius=0)
-        self.sidebar.grid(row=0, column=0, rowspan=2, sticky="nsew")
-        self.sidebar.grid_rowconfigure(20, weight=1)
+        # Left sidebar for controls (with scrollable frame)
+        self.sidebar = ctk.CTkScrollableFrame(self, width=300, corner_radius=0)
+        self.sidebar.grid(row=0, column=0, rowspan=2, sticky="nsew", padx=0, pady=0)
 
         # Title
         self.logo_label = ctk.CTkLabel(
@@ -120,6 +121,7 @@ class HydraDragonTracer(ctk.CTk):
         scan_options = [
             ("Registry Entries", "registry"),
             ("Windows Event Logs", "events"),
+            ("Prefetch Files", "prefetch"),
             ("PE Imports/Exports", "pe"),
             ("Network Traces", "network"),
             ("Memory Artifacts", "memory"),
@@ -136,7 +138,7 @@ class HydraDragonTracer(ctk.CTk):
 
         # Advanced options
         self.advanced_label = ctk.CTkLabel(self.sidebar, text="Advanced Options:", anchor="w")
-        self.advanced_label.grid(row=13, column=0, padx=20, pady=(15, 5))
+        self.advanced_label.grid(row=14, column=0, padx=20, pady=(15, 5))
 
         self.deep_scan_var = ctk.BooleanVar(value=False)
         self.deep_scan_check = ctk.CTkCheckBox(
@@ -144,7 +146,7 @@ class HydraDragonTracer(ctk.CTk):
             text="Deep Scan (Slower)",
             variable=self.deep_scan_var
         )
-        self.deep_scan_check.grid(row=14, column=0, padx=20, pady=2, sticky="w")
+        self.deep_scan_check.grid(row=15, column=0, padx=20, pady=2, sticky="w")
 
         self.recursive_var = ctk.BooleanVar(value=True)
         self.recursive_check = ctk.CTkCheckBox(
@@ -152,7 +154,7 @@ class HydraDragonTracer(ctk.CTk):
             text="Recursive Search",
             variable=self.recursive_var
         )
-        self.recursive_check.grid(row=15, column=0, padx=20, pady=2, sticky="w")
+        self.recursive_check.grid(row=16, column=0, padx=20, pady=2, sticky="w")
 
         self.case_sensitive_var = ctk.BooleanVar(value=False)
         self.case_sensitive_check = ctk.CTkCheckBox(
@@ -160,14 +162,14 @@ class HydraDragonTracer(ctk.CTk):
             text="Case Sensitive",
             variable=self.case_sensitive_var
         )
-        self.case_sensitive_check.grid(row=16, column=0, padx=20, pady=2, sticky="w")
+        self.case_sensitive_check.grid(row=17, column=0, padx=20, pady=2, sticky="w")
 
         # Custom regex filter
         self.regex_label = ctk.CTkLabel(self.sidebar, text="Custom Regex Filter:", anchor="w")
-        self.regex_label.grid(row=17, column=0, padx=20, pady=(10, 0))
+        self.regex_label.grid(row=18, column=0, padx=20, pady=(10, 0))
 
         self.regex_entry = ctk.CTkEntry(self.sidebar, placeholder_text=".*malware.*")
-        self.regex_entry.grid(row=18, column=0, padx=20, pady=(5, 10), sticky="ew")
+        self.regex_entry.grid(row=19, column=0, padx=20, pady=(5, 10), sticky="ew")
 
         # Action buttons
         self.start_button = ctk.CTkButton(
@@ -177,7 +179,7 @@ class HydraDragonTracer(ctk.CTk):
             fg_color="green",
             hover_color="darkgreen"
         )
-        self.start_button.grid(row=19, column=0, padx=20, pady=10, sticky="ew")
+        self.start_button.grid(row=20, column=0, padx=20, pady=10, sticky="ew")
 
         self.stop_button = ctk.CTkButton(
             self.sidebar,
@@ -187,21 +189,21 @@ class HydraDragonTracer(ctk.CTk):
             hover_color="darkred",
             state="disabled"
         )
-        self.stop_button.grid(row=20, column=0, padx=20, pady=(0, 10), sticky="ew")
+        self.stop_button.grid(row=21, column=0, padx=20, pady=(0, 10), sticky="ew")
 
         self.export_button = ctk.CTkButton(
             self.sidebar,
             text="💾 Export Results",
             command=self.export_results
         )
-        self.export_button.grid(row=21, column=0, padx=20, pady=(0, 10), sticky="ew")
+        self.export_button.grid(row=22, column=0, padx=20, pady=(0, 10), sticky="ew")
 
         self.clear_button = ctk.CTkButton(
             self.sidebar,
             text="🗑 Clear Results",
             command=self.clear_results
         )
-        self.clear_button.grid(row=22, column=0, padx=20, pady=(0, 20), sticky="ew")
+        self.clear_button.grid(row=23, column=0, padx=20, pady=(0, 20), sticky="ew")
 
         # Main content area - Tabview
         self.tabview = ctk.CTkTabview(self, width=250)
@@ -212,6 +214,7 @@ class HydraDragonTracer(ctk.CTk):
         self.tabview.add("Network Capture")
         self.tabview.add("Timeline")
         self.tabview.add("Statistics")
+        self.tabview.add("Search")
 
         # Results tab - Text widget with scrollbar
         self.results_text = ctk.CTkTextbox(
@@ -246,6 +249,53 @@ class HydraDragonTracer(ctk.CTk):
             font=ctk.CTkFont(family="Consolas", size=12)
         )
         self.stats_text.pack(fill="both", expand=True)
+
+        # Search tab
+        self.search_frame = ctk.CTkFrame(self.tabview.tab("Search"))
+        self.search_frame.pack(fill="both", expand=True, padx=10, pady=10)
+
+        # Search controls
+        search_control_frame = ctk.CTkFrame(self.search_frame)
+        search_control_frame.pack(fill="x", padx=5, pady=5)
+
+        ctk.CTkLabel(search_control_frame, text="Search in Results:").pack(side="left", padx=5)
+
+        self.search_entry = ctk.CTkEntry(search_control_frame, placeholder_text="Enter search term...")
+        self.search_entry.pack(side="left", fill="x", expand=True, padx=5)
+        self.search_entry.bind("<Return>", lambda e: self.perform_search())
+
+        self.search_button = ctk.CTkButton(
+            search_control_frame,
+            text="🔍 Search",
+            command=self.perform_search,
+            width=100
+        )
+        self.search_button.pack(side="left", padx=5)
+
+        self.search_case_var = ctk.BooleanVar(value=False)
+        self.search_case_check = ctk.CTkCheckBox(
+            search_control_frame,
+            text="Case Sensitive",
+            variable=self.search_case_var,
+            width=120
+        )
+        self.search_case_check.pack(side="left", padx=5)
+
+        self.clear_search_button = ctk.CTkButton(
+            search_control_frame,
+            text="Clear",
+            command=self.clear_search,
+            width=80
+        )
+        self.clear_search_button.pack(side="left", padx=5)
+
+        # Search results display
+        self.search_results_text = ctk.CTkTextbox(
+            self.search_frame,
+            wrap="none",
+            font=ctk.CTkFont(family="Consolas", size=12)
+        )
+        self.search_results_text.pack(fill="both", expand=True, padx=5, pady=5)
 
         # Status bar
         self.status_frame = ctk.CTkFrame(self)
@@ -325,6 +375,14 @@ class HydraDragonTracer(ctk.CTk):
                 self.result_queue.put(("status", "Parsing Windows Event Logs..."))
                 results = self.event_parser.trace(target, case_sensitive)
                 self.result_queue.put(("events", results))
+                completed += 1
+                self.result_queue.put(("progress", completed / total_scans))
+
+            # Prefetch scan
+            if self.scan_types["prefetch"].get() and self.is_scanning:
+                self.result_queue.put(("status", "Analyzing Prefetch files..."))
+                results = self.prefetch_tracer.trace(target, case_sensitive)
+                self.result_queue.put(("prefetch", results))
                 completed += 1
                 self.result_queue.put(("progress", completed / total_scans))
 
@@ -535,6 +593,141 @@ class HydraDragonTracer(ctk.CTk):
         """Show error message"""
         from tkinter import messagebox
         messagebox.showerror("Error", message)
+
+    def perform_search(self):
+        """Search through scan results"""
+        search_term = self.search_entry.get().strip()
+
+        if not search_term:
+            self.show_error("Please enter a search term")
+            return
+
+        if not self.scan_results:
+            self.show_error("No results to search. Run a trace first.")
+            return
+
+        case_sensitive = self.search_case_var.get()
+        if not case_sensitive:
+            search_term = search_term.lower()
+
+        # Clear previous search results
+        self.search_results_text.delete("1.0", "end")
+
+        # Search through all results
+        matches_found = 0
+        total_searched = 0
+
+        self.search_results_text.insert("end", f"{'='*80}\n")
+        self.search_results_text.insert("end", f"SEARCH RESULTS FOR: '{search_term}'\n")
+        self.search_results_text.insert("end", f"Case Sensitive: {case_sensitive}\n")
+        self.search_results_text.insert("end", f"{'='*80}\n\n")
+
+        for result in self.scan_results:
+            result_type = result["type"]
+            data = result.get("data", {})
+            findings = data.get("findings", [])
+
+            for finding in findings:
+                total_searched += 1
+
+                # Convert finding to searchable text
+                searchable_text = self._finding_to_text(finding)
+
+                if not case_sensitive:
+                    searchable_text = searchable_text.lower()
+
+                # Check if search term is in the finding
+                if search_term in searchable_text:
+                    matches_found += 1
+
+                    # Display match
+                    self.search_results_text.insert("end", f"{'-'*80}\n")
+                    self.search_results_text.insert("end", f"Match #{matches_found} [{result_type.upper()}]\n")
+                    self.search_results_text.insert("end", f"{'-'*80}\n")
+                    self.search_results_text.insert("end", f"Location: {finding.get('location', 'Unknown')}\n")
+                    self.search_results_text.insert("end", f"Type: {finding.get('type', 'Unknown')}\n")
+                    self.search_results_text.insert("end", f"Match: {finding.get('match', 'N/A')}\n")
+
+                    if finding.get('context'):
+                        context = finding['context']
+                        # Highlight search term in context
+                        highlighted_context = self._highlight_term(context, search_term, case_sensitive)
+                        self.search_results_text.insert("end", f"Context: {highlighted_context}\n")
+
+                    if finding.get('timestamp'):
+                        self.search_results_text.insert("end", f"Timestamp: {finding['timestamp']}\n")
+
+                    if finding.get('details'):
+                        # Only show relevant details
+                        details_str = json.dumps(finding['details'], indent=2)
+                        if len(details_str) > 500:
+                            details_str = details_str[:500] + "...\n(truncated)"
+                        self.search_results_text.insert("end", f"Details: {details_str}\n")
+
+                    self.search_results_text.insert("end", "\n")
+
+        # Summary
+        self.search_results_text.insert("end", f"\n{'='*80}\n")
+        self.search_results_text.insert("end", f"SEARCH SUMMARY\n")
+        self.search_results_text.insert("end", f"{'='*80}\n")
+        self.search_results_text.insert("end", f"Search Term: '{search_term}'\n")
+        self.search_results_text.insert("end", f"Matches Found: {matches_found}\n")
+        self.search_results_text.insert("end", f"Total Findings Searched: {total_searched}\n")
+        self.search_results_text.insert("end", f"{'='*80}\n")
+
+        # Update status
+        self.status_label.configure(text=f"Search complete: {matches_found} matches found")
+        logger.info(f"Search for '{search_term}' found {matches_found} matches")
+
+        # Switch to search tab
+        self.tabview.set("Search")
+
+    def _finding_to_text(self, finding: Dict[str, Any]) -> str:
+        """Convert finding dict to searchable text"""
+        parts = []
+
+        for key, value in finding.items():
+            if isinstance(value, (str, int, float)):
+                parts.append(str(value))
+            elif isinstance(value, dict):
+                parts.append(json.dumps(value))
+            elif isinstance(value, list):
+                parts.extend([str(item) for item in value])
+
+        return " ".join(parts)
+
+    def _highlight_term(self, text: str, term: str, case_sensitive: bool) -> str:
+        """Highlight search term in text with markers"""
+        if not case_sensitive:
+            # Find positions case-insensitively
+            lower_text = text.lower()
+            lower_term = term.lower()
+            start = 0
+            result = ""
+
+            while True:
+                pos = lower_text.find(lower_term, start)
+                if pos == -1:
+                    result += text[start:]
+                    break
+
+                # Add text before match
+                result += text[start:pos]
+                # Add highlighted match
+                result += f">>>{text[pos:pos+len(term)]}<<<"
+                start = pos + len(term)
+
+            return result
+        else:
+            # Case-sensitive highlighting
+            return text.replace(term, f">>>{term}<<<")
+
+    def clear_search(self):
+        """Clear search results and input"""
+        self.search_entry.delete(0, "end")
+        self.search_results_text.delete("1.0", "end")
+        self.status_label.configure(text="Search cleared")
+        logger.info("Search cleared")
 
 
 def main():
